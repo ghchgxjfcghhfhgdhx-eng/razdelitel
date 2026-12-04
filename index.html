@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Менеджер списка аккаунтов</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #263449;
+      --surface-input: #0b1120;
+      --border: #334155;
+      --border-focus: #6366f1;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --badge-bg: rgba(99, 102, 241, 0.16);
+      --badge-text: #a5b4fc;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 14px 64px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.05s ease;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-pay {
+      background-color: var(--emerald);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-pay:hover {
+      background-color: var(--emerald-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger {
+      background-color: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.22);
+    }
+
+    .btn.copied {
+      background-color: var(--success) !important;
+      border-color: var(--success) !important;
+      color: #ffffff !important;
+    }
+
+    .quick-panel {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(99, 102, 241, 0.1));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quick-panel-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .quick-panel-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .quick-panel-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .quick-panel-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input-section {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 24px;
+    }
+
+    .input-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .input-header label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .save-status {
+      font-size: 0.8rem;
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 2px 10px;
+      border-radius: 999px;
+      opacity: 0.9;
+    }
+
+    textarea#rawInput {
+      width: 100%;
+      background-color: var(--surface-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+      min-height: 110px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea#rawInput:focus {
+      border-color: var(--border-focus);
+    }
+
+    .input-hint {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .input-hint code {
+      background: var(--surface-input);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .accounts-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .accounts-header h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      font-size: 0.8rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 1px 9px;
+      border-radius: 999px;
+    }
+
+    .accounts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .account-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      transition: border-color 0.15s ease;
+    }
+
+    .account-card.used {
+      border-color: rgba(99, 102, 241, 0.45);
+    }
+
+    .account-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .account-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .account-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .account-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .usage-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .pending-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .account-fields {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .field-label {
+      width: 68px;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .field-input {
+      flex: 1;
+      min-width: 0;
+      background-color: var(--surface-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .copy-btn {
+      min-width: 118px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background-color: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 560px) {
+      .quick-panel-buttons {
+        width: 100%;
+      }
+      .quick-panel-buttons .btn {
+        flex: 1;
+      }
+      .field-row {
+        flex-wrap: wrap;
+      }
+      .field-label {
+        width: 100%;
+        margin-bottom: -4px;
+      }
+      .copy-btn {
+        min-width: 108px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Список аккаунтов</h1>
+        <p class="subtitle">Вставьте список «почта + пароль» — всё сохраняется автоматически в браузере</p>
+      </div>
+      <div class="header-actions">
+        <button id="togglePasswordsBtn" class="btn btn-secondary" type="button" title="Скрыть или показать все пароли">
+          Скрыть пароли
+        </button>
+        <button id="resetCountsBtn" class="btn btn-secondary" type="button" title="Обнулить счётчики использований">
+          Сбросить счётчики
+        </button>
+        <button id="clearAllBtn" class="btn btn-danger" type="button" title="Очистить поле ввода и все данные">
+          Очистить всё
+        </button>
+      </div>
+    </header>
+
+    <section class="quick-panel">
+      <div class="quick-panel-info">
+        <span class="quick-panel-title">Быстрый переход в оплату текущего аккаунта</span>
+        <span class="quick-panel-desc">Сразу открывает список привязанных карт с кнопкой «Удалить»</span>
+      </div>
+      <div class="quick-panel-buttons">
+        <a
+          href="https://pay.google.com/gp/w/u/0/home/paymentmethods"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-pay"
+        >
+          Способы оплаты Google ↗
+        </a>
+        <a
+          href="https://myaccount.google.com/payments-and-subscriptions"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary"
+          title="Запасная ссылка через Управление аккаунтом Google"
+        >
+          Платежи аккаунта ↗
+        </a>
+      </div>
+    </section>
+
+    <section class="input-section">
+      <div class="input-header">
+        <label for="rawInput">Вставьте список аккаунтов</label>
+        <span id="saveStatus" class="save-status">Сохранено</span>
+      </div>
+      <textarea
+        id="rawInput"
+        rows="5"
+        placeholder="Примеры поддерживаемых форматов:&#10;example1@mail.com:pass12345&#10;example2@gmail.com pass67890&#10;example3@yandex.ru ; mySecretPass"
+        spellcheck="false"
+      ></textarea>
+      <div class="input-hint">
+        Поддерживаются разделители <code>:</code>, <code>;</code>, пробел, табуляция, <code>|</code>, <code>-</code>, а также формат в две строки (логин на одной, пароль на следующей).
+      </div>
+    </section>
+
+    <section class="accounts-section">
+      <div class="accounts-header">
+        <h2>Распознанные аккаунты <span id="accountsTotal" class="count-pill">0</span></h2>
+      </div>
+      <div id="accountsList" class="accounts-list"></div>
+      <div id="emptyState" class="empty-state">
+        Список пока пуст. Вставьте аккаунты в поле выше, и они сразу появятся здесь отдельными карточками.
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'account_manager_state_v1';
+      const PAYMENT_METHODS_URL = 'https://pay.google.com/gp/w/u/0/home/paymentmethods';
+
+      const rawInputEl = document.getElementById('rawInput');
+      const accountsListEl = document.getElementById('accountsList');
+      const emptyStateEl = document.getElementById('emptyState');
+      const accountsTotalEl = document.getElementById('accountsTotal');
+      const saveStatusEl = document.getElementById('saveStatus');
+      const togglePasswordsBtn = document.getElementById('togglePasswordsBtn');
+      const resetCountsBtn = document.getElementById('resetCountsBtn');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+
+      let state = {
+        rawText: '',
+        hidePasswords: false,
+        stats: {}
+      };
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            state.rawText = typeof parsed.rawText === 'string' ? parsed.rawText : '';
+            state.hidePasswords = Boolean(parsed.hidePasswords);
+            state.stats = parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {};
+          }
+        } catch (err) {
+          console.error('Ошибка чтения localStorage:', err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          flashSaveStatus();
+        } catch (err) {
+          console.error('Ошибка сохранения в localStorage:', err);
+        }
+      }
+
+      let saveTimer = null;
+      function flashSaveStatus() {
+        saveStatusEl.textContent = 'Сохранено';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          saveStatusEl.textContent = 'Сохранено в браузере';
+        }, 1200);
+      }
+
+      function formatTimesWord(n) {
+        const abs = Math.abs(n) % 100;
+        const last = abs % 10;
+        if (abs > 10 && abs < 20) return 'раз';
+        if (last >= 2 && last <= 4) return 'раза';
+        return 'раз';
+      }
+
+      function stripLeadingListPrefix(line) {
+        const trimmed = line.trim();
+        if (/^[-=_*]{2,}$/.test(trimmed)) return '';
+        return trimmed
+          .replace(/^(?:аккаунт|account|акк)\s*№?\s*\d+\s*[:.\-)]*\s*/i, '')
+          .replace(/^\d+\s*[.)]\s*/, '')
+          .trim();
+      }
+
+      function splitSingleLine(rawLine) {
+        const line = stripLeadingListPrefix(rawLine);
+        if (!line) return null;
+
+        const inlineLabeled = line.match(
+          /^(?:логин|почта|email|login|mail)\s*[:=-]?\s*(\S+)\s+(?:пароль|pass|password|пар)\s*[:=-]?\s*(.+)$/i
+        );
+        if (inlineLabeled) {
+          return { login: inlineLabeled[1].trim(), password: inlineLabeled[2].trim() };
+        }
+
+        const pairMatch = line.match(
+          /^([^\s:;|\t]+)(?:\s*[:;|\t]\s*|\s+[-–—]\s+|\s+)(.+)$/
+        );
+        if (pairMatch) {
+          const login = pairMatch[1].trim();
+          const password = pairMatch[2].trim();
+          if (login && password) {
+            return { login, password };
+          }
+        }
+
+        return null;
+      }
+
+      function parseAccounts(text) {
+        const rawLines = text
+          .split(/\r?\n/)
+          .map((l) => stripLeadingListPrefix(l))
+          .filter((l) => l.length > 0);
+
+        const parsed = [];
+        let i = 0;
+
+        while (i < rawLines.length) {
+          const current = rawLines[i];
+          const next = rawLines[i + 1];
+
+          const loginLabelMatch = current.match(/^(?:логин|почта|email|login|mail)\s*[:=-]\s*(.+)$/i);
+          const passLabelMatch = next
+            ? next.match(/^(?:пароль|pass|password|пар)\s*[:=-]\s*(.+)$/i)
+            : null;
+
+          if (loginLabelMatch && passLabelMatch) {
+            parsed.push({
+              login: loginLabelMatch[1].trim(),
+              password: passLabelMatch[1].trim()
+            });
+            i += 2;
+            continue;
+          }
+
+          const single = splitSingleLine(current);
+          if (single) {
+            parsed.push(single);
+            i += 1;
+            continue;
+          }
+
+          if (next && !splitSingleLine(next)) {
+            parsed.push({
+              login: stripLeadingListPrefix(current),
+              password: stripLeadingListPrefix(next)
+            });
+            i += 2;
+            continue;
+          }
+
+          i += 1;
+        }
+
+        const seenCounts = {};
+        return parsed.map((item) => {
+          const base = `${item.login}::${item.password}`;
+          const occurrence = seenCounts[base] || 0;
+          seenCounts[base] = occurrence + 1;
+          return {
+            login: item.login,
+            password: item.password,
+            key: `${occurrence}::${base}`
+          };
+        });
+      }
+
+      function getAccountStat(key) {
+        if (!state.stats[key]) {
+          state.stats[key] = {
+            usageCount: 0,
+            copiedLogin: false,
+            copiedPassword: false
+          };
+        }
+        return state.stats[key];
+      }
+
+      async function copyToClipboard(value) {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(value);
+            return true;
+          } catch (_) {
+            // fallback ниже
+          }
+        }
+        const temp = document.createElement('textarea');
+        temp.value = value;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          console.error('Ошибка копирования:', err);
+        }
+        document.body.removeChild(temp);
+        return ok;
+      }
+
+      function updateCardStatusUI(cardEl, stat) {
+        const badgeEl = cardEl.querySelector('.usage-badge');
+        const hintEl = cardEl.querySelector('.pending-hint');
+
+        if (stat.usageCount > 0) {
+          cardEl.classList.add('used');
+          badgeEl.classList.remove('hidden');
+          badgeEl.textContent = `использовалось ${stat.usageCount} ${formatTimesWord(stat.usageCount)}`;
+        } else {
+          cardEl.classList.remove('used');
+          badgeEl.classList.add('hidden');
+          badgeEl.textContent = '';
+        }
+
+        if (stat.copiedLogin && !stat.copiedPassword) {
+          hintEl.textContent = 'логин скопирован — скопируйте пароль';
+          hintEl.classList.remove('hidden');
+        } else if (!stat.copiedLogin && stat.copiedPassword) {
+          hintEl.textContent = 'пароль скопирован — скопируйте логин';
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.textContent = '';
+          hintEl.classList.add('hidden');
+        }
+      }
+
+      function handleFieldCopy(account, fieldType, buttonEl, cardEl) {
+        const textToCopy = fieldType === 'login' ? account.login : account.password;
+        copyToClipboard(textToCopy).then((ok) => {
+          if (!ok) return;
+
+          const stat = getAccountStat(account.key);
+          if (fieldType === 'login') {
+            stat.copiedLogin = true;
+          } else {
+            stat.copiedPassword = true;
+          }
+
+          if (stat.copiedLogin && stat.copiedPassword) {
+            stat.usageCount += 1;
+            stat.copiedLogin = false;
+            stat.copiedPassword = false;
+          }
+
+          saveState();
+          updateCardStatusUI(cardEl, stat);
+
+          buttonEl.classList.add('copied');
+          buttonEl.textContent = 'Скопировано!';
+          clearTimeout(buttonEl._copyTimer);
+          buttonEl._copyTimer = setTimeout(() => {
+            buttonEl.classList.remove('copied');
+            buttonEl.textContent = 'Копировать';
+          }, 1100);
+        });
+      }
+
+      function renderAccounts() {
+        const accounts = parseAccounts(state.rawText);
+        accountsTotalEl.textContent = String(accounts.length);
+        togglePasswordsBtn.textContent = state.hidePasswords ? 'Показать пароли' : 'Скрыть пароли';
+
+        accountsListEl.innerHTML = '';
+
+        if (accounts.length === 0) {
+          emptyStateEl.classList.remove('hidden');
+          return;
+        }
+
+        emptyStateEl.classList.add('hidden');
+
+        accounts.forEach((account, idx) => {
+          const stat = getAccountStat(account.key);
+
+          const card = document.createElement('div');
+          card.className = 'account-card';
+
+          const header = document.createElement('div');
+          header.className = 'account-card-header';
+
+          const titleGroup = document.createElement('div');
+          titleGroup.className = 'account-title-group';
+
+          const title = document.createElement('span');
+          title.className = 'account-title';
+          title.textContent = `Аккаунт ${idx + 1}`;
+
+          const badge = document.createElement('span');
+          badge.className = 'usage-badge hidden';
+
+          const rightGroup = document.createElement('div');
+          rightGroup.className = 'account-right-group';
+
+          const pendingHint = document.createElement('span');
+          pendingHint.className = 'pending-hint hidden';
+
+          const payLink = document.createElement('a');
+          payLink.href = PAYMENT_METHODS_URL;
+          payLink.target = '_blank';
+          payLink.rel = 'noopener noreferrer';
+          payLink.className = 'btn btn-secondary btn-sm';
+          payLink.textContent = 'Способы оплаты ↗';
+
+          titleGroup.appendChild(title);
+          titleGroup.appendChild(badge);
+
+          rightGroup.appendChild(pendingHint);
+          rightGroup.appendChild(payLink);
+
+          header.appendChild(titleGroup);
+          header.appendChild(rightGroup);
+
+          const fields = document.createElement('div');
+          fields.className = 'account-fields';
+
+          const loginRow = document.createElement('div');
+          loginRow.className = 'field-row';
+
+          const loginLabel = document.createElement('span');
+          loginLabel.className = 'field-label';
+          loginLabel.textContent = 'Логин';
+
+          const loginInput = document.createElement('input');
+          loginInput.type = 'text';
+          loginInput.readOnly = true;
+          loginInput.className = 'field-input';
+          loginInput.value = account.login;
+          loginInput.addEventListener('click', () => loginInput.select());
+
+          const loginCopyBtn = document.createElement('button');
+          loginCopyBtn.type = 'button';
+          loginCopyBtn.className = 'btn btn-primary copy-btn';
+          loginCopyBtn.textContent = 'Копировать';
+          loginCopyBtn.addEventListener('click', () =>
+            handleFieldCopy(account, 'login', loginCopyBtn, card)
+          );
+
+          loginRow.appendChild(loginLabel);
+          loginRow.appendChild(loginInput);
+          loginRow.appendChild(loginCopyBtn);
+
+          const passRow = document.createElement('div');
+          passRow.className = 'field-row';
+
+          const passLabel = document.createElement('span');
+          passLabel.className = 'field-label';
+          passLabel.textContent = 'Пароль';
+
+          const passInput = document.createElement('input');
+          passInput.type = state.hidePasswords ? 'password' : 'text';
+          passInput.readOnly = true;
+          passInput.className = 'field-input';
+          passInput.value = account.password;
+          passInput.addEventListener('click', () => passInput.select());
+
+          const passCopyBtn = document.createElement('button');
+          passCopyBtn.type = 'button';
+          passCopyBtn.className = 'btn btn-primary copy-btn';
+          passCopyBtn.textContent = 'Копировать';
+          passCopyBtn.addEventListener('click', () =>
+            handleFieldCopy(account, 'password', passCopyBtn, card)
+          );
+
+          passRow.appendChild(passLabel);
+          passRow.appendChild(passInput);
+          passRow.appendChild(passCopyBtn);
+
+          fields.appendChild(loginRow);
+          fields.appendChild(passRow);
+
+          card.appendChild(header);
+          card.appendChild(fields);
+
+          updateCardStatusUI(card, stat);
+          accountsListEl.appendChild(card);
+        });
+      }
+
+      rawInputEl.addEventListener('input', () => {
+        state.rawText = rawInputEl.value;
+        saveState();
+        renderAccounts();
+      });
+
+      togglePasswordsBtn.addEventListener('click', () => {
+        state.hidePasswords = !state.hidePasswords;
+        saveState();
+        renderAccounts();
+      });
+
+      resetCountsBtn.addEventListener('click', () => {
+        const hasAnyUsage = Object.values(state.stats).some(
+          (s) => s.usageCount > 0 || s.copiedLogin || s.copiedPassword
+        );
+        if (!hasAnyUsage) return;
+        if (confirm('Сбросить счётчики использований для всех аккаунтов?')) {
+          state.stats = {};
+          saveState();
+          renderAccounts();
+        }
+      });
+
+      clearAllBtn.addEventListener('click', () => {
+        if (!state.rawText && Object.keys(state.stats).length === 0) return;
+        if (confirm('Очистить весь список аккаунтов и историю использований?')) {
+          state.rawText = '';
+          state.stats = {};
+          rawInputEl.value = '';
+          saveState();
+          renderAccounts();
+        }
+      });
+
+      loadState();
+      rawInputEl.value = state.rawText;
+      renderAccounts();
+    })();
+  </script>
+</body>
+</html>
